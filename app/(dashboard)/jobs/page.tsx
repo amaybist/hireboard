@@ -1,12 +1,17 @@
+import { JobsTable } from "@/components/jobs-table";
 import { PageHeader } from "@/components/page-header";
+import { Card, CardContent } from "@/components/ui/card";
+import { jobs } from "@/lib/data";
 
 export default function JobsPage() {
   return (
     <>
-      <PageHeader title="Jobs" description="Open and closed positions." />
-      <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
-        The jobs table comes in Phase 5.
-      </div>
+      <PageHeader title="Jobs" description="Open, draft and closed positions." />
+      <Card>
+        <CardContent>
+          <JobsTable jobs={jobs} />
+        </CardContent>
+      </Card>
     </>
   );
 }
