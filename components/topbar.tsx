@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Logo } from "@/components/logo";
 import { SidebarNav } from "@/components/sidebar-nav";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function Topbar() {
   const [open, setOpen] = useState(false);
@@ -34,6 +35,7 @@ export function Topbar() {
       </Sheet>
 
       <div className="flex items-center gap-3">
+        <ThemeToggle />
         <div className="text-right text-sm leading-tight">
           <p className="font-medium">Amay</p>
           <p className="text-xs text-muted-foreground">Admin</p>
