@@ -94,7 +94,7 @@ export function CandidatesTable({ candidates }: { candidates: Candidate[] }) {
               </TableRow>
             ) : (
               rows.map((c) => (
-                <TableRow key={c.id}>
+                <TableRow key={c.id} className="animate-in fade-in duration-300">
                   <TableCell>
                     <div className="font-medium">{c.name}</div>
                     <div className="text-xs text-muted-foreground">{c.email}</div>

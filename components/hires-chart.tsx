@@ -25,7 +25,12 @@ export function HiresChart({ data }: { data: Point[] }) {
         <XAxis dataKey="department" tickLine={false} axisLine={false} tickMargin={8} />
         <YAxis tickLine={false} axisLine={false} width={28} />
         <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-        <Bar dataKey="hires" fill="var(--color-hires)" radius={4} />
+        <Bar
+  dataKey="hires"
+  fill="var(--color-hires)"
+  radius={[6, 6, 0, 0]}
+  animationDuration={800}
+/>
       </BarChart>
     </ChartContainer>
   );

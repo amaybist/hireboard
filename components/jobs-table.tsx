@@ -87,7 +87,7 @@ export function JobsTable({ jobs }: { jobs: Job[] }) {
               </TableRow>
             ) : (
               filtered.map((j) => (
-                <TableRow key={j.id}>
+                <TableRow key={j.id} className="animate-in fade-in duration-300">
                   <TableCell className="font-medium">{j.title}</TableCell>
                   <TableCell className="hidden sm:table-cell">{j.department}</TableCell>
                   <TableCell className="hidden md:table-cell">{j.location}</TableCell>
