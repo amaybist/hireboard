@@ -70,7 +70,7 @@ export function JobsTable({ jobs }: { jobs: Job[] }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Title</TableHead>
+              <TableHead className="text-xs uppercase tracking-wide text-muted-foreground">Title</TableHead>
               <TableHead className="hidden sm:table-cell">Department</TableHead>
               <TableHead className="hidden md:table-cell">Location</TableHead>
               <TableHead className="text-right">Openings</TableHead>

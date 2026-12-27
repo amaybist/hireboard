@@ -77,7 +77,7 @@ export function CandidatesTable({ candidates }: { candidates: Candidate[] }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
+              <TableHead className="text-xs uppercase tracking-wide text-muted-foreground">Name</TableHead>
               <TableHead className="hidden sm:table-cell">Role</TableHead>
               <TableHead className="hidden lg:table-cell">Source</TableHead>
               <TableHead className="hidden lg:table-cell">Experience</TableHead>

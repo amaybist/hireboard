@@ -15,7 +15,7 @@ export function StatCard({ title, value, hint, icon: Icon }: StatCardProps) {
       <CardContent className="flex items-start justify-between gap-4">
         <div>
           <p className="text-sm text-muted-foreground">{title}</p>
-          <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">
+          <p className="mt-1 font-mono text-3xl font-semibold tracking-tight tabular-nums">
             {typeof value === "number" ? <CountUp value={value} /> : value}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">{hint}</p>

@@ -15,7 +15,7 @@ export function RecentCandidates({ candidates }: { candidates: Candidate[] }) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Name</TableHead>
+          <TableHead className="text-xs uppercase tracking-wide text-muted-foreground">Name</TableHead>
           <TableHead className="hidden sm:table-cell">Role</TableHead>
           <TableHead>Stage</TableHead>
           <TableHead className="hidden md:table-cell text-right">Applied</TableHead>
