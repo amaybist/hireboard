@@ -75,3 +75,18 @@ export function getStats() {
     hired: counts.hired,
   };
 }
+
+export const weeklyFunnel = [
+  { week: "Week 1", applications: 82, interviews: 21 },
+  { week: "Week 2", applications: 95, interviews: 28 },
+  { week: "Week 3", applications: 110, interviews: 31 },
+  { week: "Week 4", applications: 126, interviews: 38 },
+];
+
+export function getSourceCounts() {
+  const counts = new Map<string, number>();
+  for (const c of candidates) {
+    counts.set(c.source, (counts.get(c.source) ?? 0) + 1);
+  }
+  return Array.from(counts, ([source, count]) => ({ source, count }));
+}
