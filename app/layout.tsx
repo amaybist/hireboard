@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 
-const geistSans = Plus_Jakarta_Sans({
+const geistSans = Inter({
   variable: "--font-geist-sans", // name kept on purpose, so the CSS wiring still works
   subsets: ["latin"],
   display: "swap",

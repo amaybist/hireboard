@@ -43,7 +43,7 @@ export default function OverviewPage() {
         />
       </FadeIn>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <FadeIn delay={0}>
           <StatCard
             title="Open jobs"
@@ -78,7 +78,7 @@ export default function OverviewPage() {
         </FadeIn>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-5">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-5">
         <FadeIn delay={320} className="lg:col-span-3">
           <Card className="h-full">
             <CardHeader>
@@ -104,7 +104,7 @@ export default function OverviewPage() {
         </FadeIn>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-5">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-5">
         <FadeIn delay={480} className="lg:col-span-2">
           <Card className="h-full">
             <CardHeader>
@@ -130,7 +130,7 @@ export default function OverviewPage() {
         </FadeIn>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-5">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-5">
         <FadeIn delay={640} className="lg:col-span-3">
           <Card className="h-full">
             <CardHeader>
