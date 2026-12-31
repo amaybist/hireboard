@@ -22,7 +22,7 @@ import {
   getStageCounts,
   getStats,
   hiresByDepartment,
-  jobs,
+  statTrends,
   weeklyFunnel,
 } from "@/lib/data";
 
@@ -48,32 +48,36 @@ export default function OverviewPage() {
           <StatCard
             title="Open jobs"
             value={stats.openJobs}
-            hint={`${jobs.length} positions in total`}
             icon={Briefcase}
+            change={statTrends.openJobs.change}
+            spark={statTrends.openJobs.spark}
           />
         </FadeIn>
         <FadeIn delay={80}>
           <StatCard
             title="Candidates"
             value={stats.totalCandidates}
-            hint="All time"
             icon={Users}
+            change={statTrends.candidates.change}
+            spark={statTrends.candidates.spark}
           />
         </FadeIn>
         <FadeIn delay={160}>
           <StatCard
             title="In interview"
             value={stats.interviews}
-            hint="Waiting for a decision"
             icon={CalendarCheck}
+            change={statTrends.interviews.change}
+            spark={statTrends.interviews.spark}
           />
         </FadeIn>
         <FadeIn delay={240}>
           <StatCard
             title="Hired"
             value={stats.hired}
-            hint="This quarter"
             icon={UserCheck}
+            change={statTrends.hired.change}
+            spark={statTrends.hired.spark}
           />
         </FadeIn>
       </div>

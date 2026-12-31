@@ -32,8 +32,14 @@ const statusOptions = [
   { value: "closed", label: "Closed" },
 ];
 
-export function JobsTable({ jobs }: { jobs: Job[] }) {
-  const [query, setQuery] = useState("");
+export function JobsTable({
+  jobs,
+  initialQuery = "",
+}: {
+  jobs: Job[];
+  initialQuery?: string;
+}) {
+  const [query, setQuery] = useState(initialQuery);
   const [status, setStatus] = useState("all");
   const [sortKey, setSortKey] = useState<SortKey | null>(null);
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");

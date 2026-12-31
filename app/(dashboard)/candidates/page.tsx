@@ -3,7 +3,13 @@ import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { candidates } from "@/lib/data";
 
-export default function CandidatesPage() {
+export default async function CandidatesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q = "" } = await searchParams;
+
   return (
     <>
       <PageHeader
@@ -12,7 +18,7 @@ export default function CandidatesPage() {
       />
       <Card>
         <CardContent>
-          <CandidatesTable candidates={candidates} />
+          <CandidatesTable key={q} candidates={candidates} initialQuery={q} />
         </CardContent>
       </Card>
     </>

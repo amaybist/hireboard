@@ -90,3 +90,17 @@ export function getSourceCounts() {
   }
   return Array.from(counts, ([source, count]) => ({ source, count }));
 }
+
+export const notifications = [
+  { id: "n1", title: "Offer sent to Diya Sharma", time: "10 min ago", unread: true },
+  { id: "n2", title: "Interview scheduled with Arjun Reddy", time: "1 hour ago", unread: true },
+  { id: "n3", title: "New application for Frontend Developer", time: "3 hours ago", unread: true },
+  { id: "n4", title: "QA Engineer saved as a draft", time: "Yesterday", unread: false },
+];
+
+export const statTrends = {
+  openJobs: { change: 12.5, spark: [3, 4, 4, 5, 5, 6, 6] },
+  candidates: { change: 8.2, spark: [11, 12, 13, 14, 16, 18, 20] },
+  interviews: { change: -4.1, spark: [3, 5, 6, 5, 6, 5, 4] },
+  hired: { change: 25, spark: [1, 1, 2, 2, 2, 3, 3] },
+};

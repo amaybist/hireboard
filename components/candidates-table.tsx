@@ -40,9 +40,15 @@ const columnOptions = [
   { key: "applied", label: "Applied" },
 ];
 
-export function CandidatesTable({ candidates }: { candidates: Candidate[] }) {
+export function CandidatesTable({
+  candidates,
+  initialQuery = "",
+}: {
+  candidates: Candidate[];
+  initialQuery?: string;
+}) {
   const [data, setData] = useState(candidates);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [stage, setStage] = useState<Stage | "all">("all");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
