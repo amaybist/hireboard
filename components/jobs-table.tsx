@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
-import { FilterSelect } from "@/components/filter-select";
+import { Lock, RotateCcw, Search, Send, Trash2 } from "lucide-react";
+import { RowMenu } from "@/components/row-menu";
 import { SortHead } from "@/components/sort-head";
+import { StageTabs } from "@/components/stage-tabs";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
@@ -17,49 +18,58 @@ import {
 import { cn } from "@/lib/utils";
 import type { Job } from "@/lib/types";
 
+type Status = Job["status"];
 type SortKey = "title" | "department" | "openings" | "applicants";
 
-const STATUS_STYLES: Record<Job["status"], string> = {
+const STATUS_STYLES: Record<Status, string> = {
   open: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
   draft: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
   closed: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
 };
 
-const statusOptions = [
-  { value: "all", label: "All statuses" },
-  { value: "open", label: "Open" },
-  { value: "draft", label: "Draft" },
-  { value: "closed", label: "Closed" },
-];
+const STATUSES: Status[] = ["open", "draft", "closed"];
 
-export function JobsTable({
-  jobs,
-  initialQuery = "",
-}: {
+type JobsTableProps = {
   jobs: Job[];
   initialQuery?: string;
-}) {
+};
+
+export function JobsTable({ jobs, initialQuery = "" }: JobsTableProps) {
+  const [data, setData] = useState(jobs);
   const [query, setQuery] = useState(initialQuery);
-  const [status, setStatus] = useState("all");
+  const [tab, setTab] = useState("all");
   const [sortKey, setSortKey] = useState<SortKey | null>(null);
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const [notice, setNotice] = useState<string | null>(null);
 
-  const maxApplicants = Math.max(...jobs.map((j) => j.applicants), 1);
+  const q = query.trim().toLowerCase();
+  const maxApplicants = Math.max(...data.map((j) => j.applicants), 1);
+
+  const matching = useMemo(
+    () =>
+      data.filter(
+        (j) =>
+          q === "" ||
+          j.title.toLowerCase().includes(q) ||
+          j.department.toLowerCase().includes(q) ||
+          j.location.toLowerCase().includes(q)
+      ),
+    [data, q]
+  );
+
+  const tabs = [
+    { value: "all", label: "All", count: matching.length },
+    ...STATUSES.map((s) => ({
+      value: s,
+      label: s.charAt(0).toUpperCase() + s.slice(1),
+      count: matching.filter((j) => j.status === s).length,
+    })),
+  ];
 
   const visible = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const filtered = jobs.filter((j) => {
-      const matchesStatus = status === "all" || j.status === status;
-      const matchesQuery =
-        q === "" ||
-        j.title.toLowerCase().includes(q) ||
-        j.department.toLowerCase().includes(q) ||
-        j.location.toLowerCase().includes(q);
-      return matchesStatus && matchesQuery;
-    });
-
-    if (!sortKey) return filtered;
-    const copy = [...filtered];
+    const list = tab === "all" ? matching : matching.filter((j) => j.status === tab);
+    if (!sortKey) return list;
+    const copy = [...list];
     copy.sort((a, b) => {
       let result = 0;
       if (sortKey === "openings" || sortKey === "applicants") {
@@ -70,7 +80,12 @@ export function JobsTable({
       return sortDir === "asc" ? result : -result;
     });
     return copy;
-  }, [jobs, query, status, sortKey, sortDir]);
+  }, [matching, tab, sortKey, sortDir]);
+
+  function flash(message: string) {
+    setNotice(message);
+    setTimeout(() => setNotice(null), 2500);
+  }
 
   function toggleSort(key: SortKey) {
     if (sortKey !== key) {
@@ -83,25 +98,29 @@ export function JobsTable({
     }
   }
 
+  function setStatus(job: Job, status: Status, message: string) {
+    setData((prev) => prev.map((j) => (j.id === job.id ? { ...j, status } : j)));
+    flash(message);
+  }
+
+  function removeJob(job: Job) {
+    setData((prev) => prev.filter((j) => j.id !== job.id));
+    flash(`${job.title} deleted`);
+  }
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Search title, department or location"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="pl-9"
-          />
-        </div>
-        <FilterSelect
-          label="Filter by status"
-          value={status}
-          onChange={setStatus}
-          options={statusOptions}
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          placeholder="Search title, department or location"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="pl-9"
         />
       </div>
+
+      <StageTabs tabs={tabs} value={tab} onChange={setTab} />
 
       <div className="rounded-md border">
         <Table>
@@ -139,12 +158,15 @@ export function JobsTable({
               <TableHead className="text-xs uppercase tracking-wide text-muted-foreground">
                 Status
               </TableHead>
+              <TableHead className="w-10">
+                <span className="sr-only">Actions</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {visible.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
                   No jobs match your search.
                 </TableCell>
               </TableRow>
@@ -174,6 +196,36 @@ export function JobsTable({
                       {j.status}
                     </Badge>
                   </TableCell>
+                  <TableCell className="text-right">
+                    <RowMenu
+                      label={`Actions for ${j.title}`}
+                      actions={[
+                        j.status === "open"
+                          ? {
+                              label: "Close job",
+                              icon: Lock,
+                              onSelect: () => setStatus(j, "closed", `${j.title} closed`),
+                            }
+                          : j.status === "closed"
+                            ? {
+                                label: "Reopen job",
+                                icon: RotateCcw,
+                                onSelect: () => setStatus(j, "open", `${j.title} reopened`),
+                              }
+                            : {
+                                label: "Publish job",
+                                icon: Send,
+                                onSelect: () => setStatus(j, "open", `${j.title} published`),
+                              },
+                        {
+                          label: "Delete",
+                          icon: Trash2,
+                          destructive: true,
+                          onSelect: () => removeJob(j),
+                        },
+                      ]}
+                    />
+                  </TableCell>
                 </TableRow>
               ))
             )}
@@ -182,7 +234,7 @@ export function JobsTable({
       </div>
 
       <p className="text-sm text-muted-foreground">
-        {visible.length} of {jobs.length} jobs
+        {notice ?? `${visible.length} of ${data.length} jobs`}
       </p>
     </div>
   );

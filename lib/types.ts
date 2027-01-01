@@ -38,3 +38,14 @@ export type Job = {
   applicants: number;
   status: "open" | "closed" | "draft";
 };
+
+export type Interview = {
+  id: string;
+  candidate: string;
+  role: string;
+  interviewer: string;
+  date: string; // "YYYY-MM-DD"
+  time: string; // "HH:MM" in 24 hour format
+  type: "Video" | "On-site" | "Phone";
+  status: "upcoming" | "completed" | "cancelled";
+};

@@ -1,4 +1,4 @@
-import type { Candidate, Job, Stage } from "./types";
+import type { Candidate, Interview, Job, Stage } from "./types";
 import { STAGES } from "./types";
 
 export const candidates: Candidate[] = [
@@ -104,3 +104,14 @@ export const statTrends = {
   interviews: { change: -4.1, spark: [3, 5, 6, 5, 6, 5, 4] },
   hired: { change: 25, spark: [1, 1, 2, 2, 2, 3, 3] },
 };
+
+export const interviews: Interview[] = [
+  { id: "i1", candidate: "Aarav Mehta", role: "Frontend Developer", interviewer: "Priya Nair", date: "2027-01-04", time: "10:30", type: "Video", status: "upcoming" },
+  { id: "i2", candidate: "Vihaan Gupta", role: "Backend Developer", interviewer: "Rahul Bansal", date: "2027-01-04", time: "14:00", type: "Video", status: "upcoming" },
+  { id: "i3", candidate: "Arjun Reddy", role: "Product Manager", interviewer: "Neha Kulkarni", date: "2027-01-05", time: "11:00", type: "On-site", status: "upcoming" },
+  { id: "i4", candidate: "Ishaan Chopra", role: "Frontend Developer", interviewer: "Priya Nair", date: "2027-01-06", time: "16:30", type: "Phone", status: "upcoming" },
+  { id: "i5", candidate: "Kabir Singh", role: "Product Designer", interviewer: "Sameer Jain", date: "2027-01-07", time: "12:00", type: "Video", status: "upcoming" },
+  { id: "i6", candidate: "Diya Sharma", role: "Backend Developer", interviewer: "Rahul Bansal", date: "2026-12-28", time: "15:00", type: "On-site", status: "completed" },
+  { id: "i7", candidate: "Myra Khan", role: "Product Designer", interviewer: "Sameer Jain", date: "2026-12-29", time: "11:30", type: "Video", status: "completed" },
+  { id: "i8", candidate: "Meera Nair", role: "Frontend Developer", interviewer: "Priya Nair", date: "2026-12-22", time: "13:00", type: "Phone", status: "cancelled" },
+];
