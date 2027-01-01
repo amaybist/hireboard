@@ -1,5 +1,7 @@
 import { Briefcase, CalendarCheck, UserCheck, Users } from "lucide-react";
+import { ActivityFeed } from "@/components/activity-feed";
 import { ApplicationsChart } from "@/components/applications-chart";
+import { DateRange } from "@/components/date-range";
 import { FadeIn } from "@/components/fade-in";
 import { FunnelChart } from "@/components/funnel-chart";
 import { HiresChart } from "@/components/hires-chart";
@@ -15,18 +17,28 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { UpcomingInterviews } from "@/components/upcoming-interviews";
 import {
+  activity,
   candidates,
   dailyApplications,
   getSourceCounts,
   getStageCounts,
   getStats,
   hiresByDepartment,
+  interviews,
   statTrends,
   weeklyFunnel,
 } from "@/lib/data";
 
-export default function OverviewPage() {
+export default async function OverviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ range?: string }>;
+}) {
+  const { range } = await searchParams;
+  const days = range === "7" ? 7 : 14;
+
   const stats = getStats();
   const counts = getStageCounts();
   const sources = getSourceCounts();
@@ -34,12 +46,16 @@ export default function OverviewPage() {
     .sort((a, b) => b.appliedOn.localeCompare(a.appliedOn))
     .slice(0, 5);
 
+  const periodData = dailyApplications.slice(-days);
+  const periodTotal = periodData.reduce((sum, d) => sum + d.applications, 0);
+
   return (
     <>
       <FadeIn>
         <PageHeader
           title="Overview"
           description="A quick look at hiring across the company."
+          actions={<DateRange value={String(days)} />}
         />
       </FadeIn>
 
@@ -87,10 +103,12 @@ export default function OverviewPage() {
           <Card className="h-full">
             <CardHeader>
               <CardTitle>Applications per day</CardTitle>
-              <CardDescription>Switch between the last 7 and 14 days</CardDescription>
+              <CardDescription>
+                {periodTotal} applications in the last {days} days
+              </CardDescription>
             </CardHeader>
             <CardContent>
-              <ApplicationsChart data={dailyApplications} />
+              <ApplicationsChart data={periodData} />
             </CardContent>
           </Card>
         </FadeIn>
@@ -155,6 +173,32 @@ export default function OverviewPage() {
             </CardHeader>
             <CardContent>
               <PipelineCard counts={counts} />
+            </CardContent>
+          </Card>
+        </FadeIn>
+      </div>
+
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-5">
+        <FadeIn delay={800} className="lg:col-span-3">
+          <Card className="h-full">
+            <CardHeader>
+              <CardTitle>Recent activity</CardTitle>
+              <CardDescription>What the team has been doing</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ActivityFeed items={activity} />
+            </CardContent>
+          </Card>
+        </FadeIn>
+
+        <FadeIn delay={880} className="lg:col-span-2">
+          <Card className="h-full">
+            <CardHeader>
+              <CardTitle>Upcoming interviews</CardTitle>
+              <CardDescription>The next three on the calendar</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <UpcomingInterviews interviews={interviews} />
             </CardContent>
           </Card>
         </FadeIn>

@@ -115,3 +115,18 @@ export const interviews: Interview[] = [
   { id: "i7", candidate: "Myra Khan", role: "Product Designer", interviewer: "Sameer Jain", date: "2026-12-29", time: "11:30", type: "Video", status: "completed" },
   { id: "i8", candidate: "Meera Nair", role: "Frontend Developer", interviewer: "Priya Nair", date: "2026-12-22", time: "13:00", type: "Phone", status: "cancelled" },
 ];
+
+export const activity: {
+  id: string;
+  kind: "application" | "interview" | "offer" | "hire" | "reject";
+  who: string;
+  text: string;
+  time: string;
+}[] = [
+  { id: "a1", kind: "hire", who: "Yash Patel", text: "was marked as hired for Backend Developer", time: "2 hours ago" },
+  { id: "a2", kind: "interview", who: "Priya Nair", text: "scheduled an interview with Aarav Mehta", time: "4 hours ago" },
+  { id: "a3", kind: "application", who: "Pari Agarwal", text: "applied for Product Designer", time: "6 hours ago" },
+  { id: "a4", kind: "offer", who: "Neha Kulkarni", text: "sent an offer to Myra Khan", time: "Yesterday" },
+  { id: "a5", kind: "reject", who: "Rahul Bansal", text: "rejected Meera Nair after screening", time: "Yesterday" },
+  { id: "a6", kind: "application", who: "Navya Pillai", text: "applied for Product Manager", time: "2 days ago" },
+];
