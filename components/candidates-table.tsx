@@ -1,12 +1,25 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Download, Search } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Download,
+  Eye,
+  Search,
+  Trash2,
+  UserX,
+  X,
+} from "lucide-react";
 import { CandidateDrawer } from "@/components/candidate-drawer";
 import { ColumnMenu } from "@/components/column-menu";
 import { FilterSelect } from "@/components/filter-select";
+import { RowMenu } from "@/components/row-menu";
 import { SortHead } from "@/components/sort-head";
 import { StageBadge } from "@/components/stage-badge";
+import { StageTabs } from "@/components/stage-tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -23,9 +36,27 @@ import { STAGES, STAGE_LABELS, type Candidate, type Stage } from "@/lib/types";
 
 type SortKey = "name" | "role" | "experience" | "stage" | "appliedOn";
 
-const stageOptions = [
-  { value: "all", label: "All stages" },
-  ...STAGES.map((s) => ({ value: s, label: STAGE_LABELS[s] })),
+const FLOW: Stage[] = ["applied", "screening", "interview", "offer", "hired"];
+
+function getNextStage(stage: Stage): Stage | null {
+  const i = FLOW.indexOf(stage);
+  return i >= 0 && i < FLOW.length - 1 ? FLOW[i + 1] : null;
+}
+
+function matchesQuery(c: Candidate, q: string) {
+  return (
+    q === "" ||
+    c.name.toLowerCase().includes(q) ||
+    c.email.toLowerCase().includes(q) ||
+    c.role.toLowerCase().includes(q)
+  );
+}
+
+const SOURCES: Candidate["source"][] = ["LinkedIn", "Referral", "Careers page", "Indeed"];
+
+const sourceOptions = [
+  { value: "all", label: "All sources" },
+  ...SOURCES.map((s) => ({ value: s, label: s })),
 ];
 
 const pageSizeOptions = ["5", "8", "10", "20"].map((n) => ({
@@ -40,16 +71,32 @@ const columnOptions = [
   { key: "applied", label: "Applied" },
 ];
 
-export function CandidatesTable({
-  candidates,
-  initialQuery = "",
-}: {
+function Chip({ label, onClear }: { label: string; onClear: () => void }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full border bg-muted/50 py-0.5 pl-2.5 pr-1 text-xs">
+      {label}
+      <button
+        type="button"
+        aria-label={`Remove filter ${label}`}
+        onClick={onClear}
+        className="rounded-full p-0.5 hover:bg-muted"
+      >
+        <X className="size-3" />
+      </button>
+    </span>
+  );
+}
+
+type CandidatesTableProps = {
   candidates: Candidate[];
   initialQuery?: string;
-}) {
+};
+
+export function CandidatesTable({ candidates, initialQuery = "" }: CandidatesTableProps) {
   const [data, setData] = useState(candidates);
   const [query, setQuery] = useState(initialQuery);
   const [stage, setStage] = useState<Stage | "all">("all");
+  const [source, setSource] = useState("all");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
   const [sortKey, setSortKey] = useState<SortKey | null>(null);
@@ -62,19 +109,34 @@ export function CandidatesTable({
   });
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return data.filter((c) => {
-      const matchesStage = stage === "all" || c.stage === stage;
-      const matchesQuery =
-        q === "" ||
-        c.name.toLowerCase().includes(q) ||
-        c.email.toLowerCase().includes(q) ||
-        c.role.toLowerCase().includes(q);
-      return matchesStage && matchesQuery;
-    });
-  }, [data, query, stage]);
+  const q = query.trim().toLowerCase();
+
+  const tabs = useMemo(() => {
+    const base = data.filter(
+      (c) => matchesQuery(c, q) && (source === "all" || c.source === source)
+    );
+    return [
+      { value: "all", label: "All", count: base.length },
+      ...STAGES.map((s) => ({
+        value: s,
+        label: STAGE_LABELS[s],
+        count: base.filter((c) => c.stage === s).length,
+      })),
+    ];
+  }, [data, q, source]);
+
+  const filtered = useMemo(
+    () =>
+      data.filter(
+        (c) =>
+          (stage === "all" || c.stage === stage) &&
+          (source === "all" || c.source === source) &&
+          matchesQuery(c, q)
+      ),
+    [data, stage, source, q]
+  );
 
   const sorted = useMemo(() => {
     if (!sortKey) return filtered;
@@ -97,6 +159,19 @@ export function CandidatesTable({
   const visibleCount = Object.values(visible).filter(Boolean).length;
   const allOnPageSelected = rows.length > 0 && rows.every((c) => selected.has(c.id));
   const activeCandidate = data.find((c) => c.id === activeId) ?? null;
+  const hasFilters = q !== "" || source !== "all" || stage !== "all";
+
+  function flash(message: string) {
+    setNotice(message);
+    setTimeout(() => setNotice(null), 2500);
+  }
+
+  function clearAll() {
+    setQuery("");
+    setSource("all");
+    setStage("all");
+    setPage(1);
+  }
 
   function toggleSort(key: SortKey) {
     if (sortKey !== key) {
@@ -129,7 +204,26 @@ export function CandidatesTable({
   }
 
   function updateStage(id: string, newStage: Stage) {
+    const person = data.find((c) => c.id === id);
     setData((prev) => prev.map((c) => (c.id === id ? { ...c, stage: newStage } : c)));
+    flash(`${person?.name ?? "Candidate"} moved to ${STAGE_LABELS[newStage]}`);
+  }
+
+  function removeCandidate(id: string) {
+    const person = data.find((c) => c.id === id);
+    setData((prev) => prev.filter((c) => c.id !== id));
+    setSelected((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+    if (activeId === id) setActiveId(null);
+    flash(`${person?.name ?? "Candidate"} deleted`);
+  }
+
+  function copyEmail(c: Candidate) {
+    navigator.clipboard?.writeText(c.email);
+    flash(`Copied ${c.email}`);
   }
 
   function exportCsv() {
@@ -154,15 +248,64 @@ export function CandidatesTable({
           />
         </div>
         <FilterSelect
-          label="Filter by stage"
-          value={stage}
+          label="Filter by source"
+          value={source}
           onChange={(v) => {
-            setStage(v as Stage | "all");
+            setSource(v);
             setPage(1);
           }}
-          options={stageOptions}
+          options={sourceOptions}
         />
       </div>
+
+      <StageTabs
+        tabs={tabs}
+        value={stage}
+        onChange={(v) => {
+          setStage(v as Stage | "all");
+          setPage(1);
+        }}
+      />
+
+      {hasFilters && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-muted-foreground">Filters:</span>
+          {q !== "" && (
+            <Chip
+              label={`Search: ${query.trim()}`}
+              onClear={() => {
+                setQuery("");
+                setPage(1);
+              }}
+            />
+          )}
+          {source !== "all" && (
+            <Chip
+              label={`Source: ${source}`}
+              onClear={() => {
+                setSource("all");
+                setPage(1);
+              }}
+            />
+          )}
+          {stage !== "all" && (
+            <Chip
+              label={`Stage: ${STAGE_LABELS[stage]}`}
+              onClear={() => {
+                setStage("all");
+                setPage(1);
+              }}
+            />
+          )}
+          <button
+            type="button"
+            onClick={clearAll}
+            className="text-xs text-primary underline-offset-4 hover:underline"
+          >
+            Clear all
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-sm text-muted-foreground">
@@ -178,7 +321,7 @@ export function CandidatesTable({
               </button>
             </span>
           ) : (
-            "Click a row to see details"
+            notice ?? "Click a row to see details"
           )}
         </div>
         <div className="flex items-center gap-2">
@@ -251,62 +394,113 @@ export function CandidatesTable({
                   onClick={() => toggleSort("appliedOn")}
                 />
               )}
+              <TableHead className="w-10">
+                <span className="sr-only">Actions</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={3 + visibleCount}
-                  className="h-24 text-center text-muted-foreground"
+                  colSpan={4 + visibleCount}
+                  className="h-28 text-center text-muted-foreground"
                 >
-                  No candidates match your search.
+                  <p>No candidates match your filters.</p>
+                  {hasFilters && (
+                    <button
+                      type="button"
+                      onClick={clearAll}
+                      className="mt-1 text-sm text-primary underline-offset-4 hover:underline"
+                    >
+                      Clear filters
+                    </button>
+                  )}
                 </TableCell>
               </TableRow>
             ) : (
-              rows.map((c) => (
-                <TableRow
-                  key={c.id}
-                  data-state={selected.has(c.id) ? "selected" : undefined}
-                  onClick={() => setActiveId(c.id)}
-                  className="animate-in fade-in cursor-pointer duration-300"
-                >
-                  <TableCell onClick={(e) => e.stopPropagation()}>
-                    <input
-                      type="checkbox"
-                      aria-label={`Select ${c.name}`}
-                      className="accent-primary"
-                      checked={selected.has(c.id)}
-                      onChange={() => toggleRow(c.id)}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <button type="button" className="text-left">
-                      <div className="font-medium">{c.name}</div>
-                      <div className="text-xs text-muted-foreground">{c.email}</div>
-                    </button>
-                  </TableCell>
-                  {visible.role && (
-                    <TableCell className="hidden sm:table-cell">{c.role}</TableCell>
-                  )}
-                  {visible.source && (
-                    <TableCell className="hidden lg:table-cell">{c.source}</TableCell>
-                  )}
-                  {visible.experience && (
-                    <TableCell className="hidden lg:table-cell">
-                      {c.experience === 0 ? "Fresher" : `${c.experience} yrs`}
+              rows.map((c) => {
+                const next = getNextStage(c.stage);
+                const finished = c.stage === "hired" || c.stage === "rejected";
+                return (
+                  <TableRow
+                    key={c.id}
+                    data-state={selected.has(c.id) ? "selected" : undefined}
+                    onClick={() => setActiveId(c.id)}
+                    className="animate-in fade-in cursor-pointer duration-300"
+                  >
+                    <TableCell onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${c.name}`}
+                        className="accent-primary"
+                        checked={selected.has(c.id)}
+                        onChange={() => toggleRow(c.id)}
+                      />
                     </TableCell>
-                  )}
-                  <TableCell>
-                    <StageBadge stage={c.stage} />
-                  </TableCell>
-                  {visible.applied && (
-                    <TableCell className="hidden md:table-cell text-muted-foreground">
-                      {formatDate(c.appliedOn)}
+                    <TableCell>
+                      <button type="button" className="text-left">
+                        <div className="font-medium">{c.name}</div>
+                        <div className="text-xs text-muted-foreground">{c.email}</div>
+                      </button>
                     </TableCell>
-                  )}
-                </TableRow>
-              ))
+                    {visible.role && (
+                      <TableCell className="hidden sm:table-cell">{c.role}</TableCell>
+                    )}
+                    {visible.source && (
+                      <TableCell className="hidden lg:table-cell">{c.source}</TableCell>
+                    )}
+                    {visible.experience && (
+                      <TableCell className="hidden lg:table-cell">
+                        {c.experience === 0 ? "Fresher" : `${c.experience} yrs`}
+                      </TableCell>
+                    )}
+                    <TableCell>
+                      <StageBadge stage={c.stage} />
+                    </TableCell>
+                    {visible.applied && (
+                      <TableCell className="hidden md:table-cell text-muted-foreground">
+                        {formatDate(c.appliedOn)}
+                      </TableCell>
+                    )}
+                    <TableCell onClick={(e) => e.stopPropagation()} className="text-right">
+                      <RowMenu
+                        label={`Actions for ${c.name}`}
+                        actions={[
+                          {
+                            label: "View details",
+                            icon: Eye,
+                            onSelect: () => setActiveId(c.id),
+                          },
+                          {
+                            label: next ? `Move to ${STAGE_LABELS[next]}` : "No next stage",
+                            icon: ArrowRight,
+                            disabled: !next,
+                            onSelect: () => next && updateStage(c.id, next),
+                          },
+                          {
+                            label: "Reject",
+                            icon: UserX,
+                            disabled: finished,
+                            onSelect: () => updateStage(c.id, "rejected"),
+                          },
+                          {
+                            label: "Copy email",
+                            icon: Copy,
+                            onSelect: () => copyEmail(c),
+                          },
+                          {
+                            label: "Delete",
+                            icon: Trash2,
+                            destructive: true,
+                            onSelect: () => removeCandidate(c.id),
+                          },
+                        ]}
+                      />
+                    </TableCell>
+                  </TableRow>
+                );
+              })
             )}
           </TableBody>
         </Table>
